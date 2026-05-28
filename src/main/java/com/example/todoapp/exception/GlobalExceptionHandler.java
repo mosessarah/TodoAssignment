@@ -1,62 +1,35 @@
 package com.example.todoapp.exception;
 
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Order(Ordered.HIGHEST_PRECEDENCE)
-@ControllerAdvice
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+@RestControllerAdvice
+public class GlobalExceptionHandler {
 
-    // Resource Not Found
     @ExceptionHandler(ResourceNotFoundException.class)
-    protected ResponseEntity<Object> httpEntityNotFound(ResourceNotFoundException e) {
+    public ResponseEntity<Object> handleResourceNotFound(ResourceNotFoundException ex) {
 
-        Map<String, String> errorResponse = new HashMap<>();
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
 
-        errorResponse.put("error", e.getMessage());
-
-        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
-
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
 
-    // Validation Errors
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Object> handleValidationErrors(
+            MethodArgumentNotValidException ex) {
 
         Map<String, String> errors = new HashMap<>();
 
-        ex.getBindingResult().getAllErrors().forEach(err -> {
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage()));
 
-            String field = ((FieldError) err).getField();
-            String errorMessage = err.getDefaultMessage();
-
-            errors.put(field, errorMessage);
-
-        });
-
-        Map<String, Object> errorResponse = new HashMap<>();
-
-        errorResponse.put("error", errors);
-
-        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
-
+        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
-
 }
