@@ -24,7 +24,7 @@ class TaskControllerTest {
 
     @Test
     void testGetAllTasks() throws Exception {
-        mockMvc.perform(get("/api/v1/tasks"))
+        mockMvc.perform(get("/task/all"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON));
     }
@@ -34,17 +34,17 @@ class TaskControllerTest {
         Task newTask = new Task(null, "Complete NodeJS Bootcamp", false);
         String json = objectMapper.writeValueAsString(newTask);
 
-        mockMvc.perform(post("/api/v1/tasks")
+        mockMvc.perform(post("/task/add")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
-                .andExpect(status().isOk()) // or isCreated() if you set 201
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.description").value("Complete NodeJS Bootcamp"))
                 .andExpect(jsonPath("$.completed").value(false));
     }
 
     @Test
     void testDeleteTaskNotFound() throws Exception {
-        mockMvc.perform(delete("/api/v1/tasks/999"))
+        mockMvc.perform(delete("/task/999"))
                 .andExpect(status().isNotFound());
     }
 }
